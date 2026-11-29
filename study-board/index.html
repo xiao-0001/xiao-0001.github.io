@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Study Alignment Board · Group 15</title>
+<meta name="description" content="共同備考看板：追蹤主題涵蓋、信心、分歧與負責人，共同完成讀書指南。">
+<link rel="canonical" href="https://xiaoce.me/study-board/">
+<style>
+:root{font-family:system-ui,sans-serif;color:#15342e;background:#f3f5ef}*{box-sizing:border-box}body{margin:0}header{background:#173f35;color:white;padding:32px max(24px,calc((100vw - 1100px)/2))}h1{margin:8px 0;font-size:32px}header p{color:#c6dcd2}main{max-width:1100px;margin:24px auto;padding:0 20px}.bar,.topic,.publication{background:white;border:1px solid #d5dfd5;border-radius:12px;padding:20px;margin-bottom:16px}.bar{display:flex;gap:16px;align-items:center;flex-wrap:wrap}label{display:block;font-size:14px;margin:10px 0}input,textarea,select,button{font:inherit;padding:10px;border:1px solid #bbcbbf;border-radius:6px}input,textarea{max-width:100%}textarea{width:100%;min-height:85px}button{background:#215847;color:white;cursor:pointer}button:disabled{opacity:.45;cursor:default}h2{margin-top:0}h3{font-size:16px}.status{font-size:13px;background:#f3ebca;padding:5px 10px;border-radius:20px;display:inline-block}.agreed{background:#d6eddf}.disputed{background:#ffe0d8}.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.note{background:#f5f7f3;padding:14px;border-left:3px solid #a5beb0;white-space:pre-wrap;overflow-wrap:anywhere}.columns{display:grid;grid-template-columns:1fr 1fr;gap:24px}.muted{color:#536b60;font-size:14px}.error{color:#9c2920}#message{position:sticky;top:0;padding:12px;background:#fff5d9;z-index:2}#message:empty{display:none}pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:12px 0}summary{cursor:pointer;font-weight:600}@media(max-width:650px){.columns{grid-template-columns:1fr}h1{font-size:26px}}
+</style>
+<header><small>GROUP 15 · 共同備考</small><h1>Study Alignment Board</h1><p>看見缺漏、釐清分歧，再一起完成讀書指南。</p></header>
+<main><div id="message" role="status" aria-live="polite"></div>
+<section class="bar"><label>你的名稱 <input id="actor" maxlength="80" placeholder="例如 Alice" autocomplete="nickname"></label><span class="muted">每人使用不同名稱；每 3 秒同步。所有訪客共用此課堂示範看板。</span><button id="refresh">立即同步</button></section>
+<section class="bar"><form id="add"><label>新增考試主題 <input name="title" required maxlength="200" placeholder="例如 Database transactions"></label><button>新增主題</button></form><span id="counts"></span></section>
+<div id="topics"></div>
+<section class="bar"><div><h2>共同讀書指南</h2><p class="muted">所有主題由至少兩位成員提供筆記、指派負責人並確認結論後，才能發布。</p></div><button id="publish">發布目前指南</button></section>
+<div id="publications"></div><p class="muted">課堂原型：所有訪客可查看與新增筆記；名稱是自我識別，無帳號驗證。請僅填寫非敏感範例資料。</p></main>
+<script>
+const API_BASE='https://study-alignment-board-xiaoce.xiao-ce.chatgpt.site';
+const $=s=>document.querySelector(s);let board={topics:[],publications:[]},signature='';
+$('#actor').value=sessionStorage.getItem('actor')||'';
+$('#actor').oninput=()=>sessionStorage.setItem('actor',$('#actor').value);
+function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+function message(t,error=false){$('#message').textContent=t;$('#message').className=error?'error':''}
+async function refresh(){try{const r=await fetch(API_BASE+'/api/board');if(!r.ok)throw Error('無法載入看板');board=await r.json();render()}catch(e){message(e.message,true)}}
+async function send(action,data){try{const actor=$('#actor').value.trim();if(!actor)throw Error('請先填寫你的名稱');const r=await fetch(API_BASE+'/api/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,actor})});const result=await r.json();if(!r.ok)throw Error(result.error);board=result;signature='';render(true);message('已儲存並同步');return true}catch(e){message(e.message,true);return false}}
+const labels={'not covered':'尚未涵蓋','needs review':'待共同確認','low confidence':'信心偏低','disputed':'有分歧','agreed':'已確認'};
+function render(force=false){const next=JSON.stringify(board);if(next===signature)return;
+// Do not erase an in-progress contribution when another client changes the board.
+if(!force&&$('#topics').contains(document.activeElement))return;
+signature=next;$('#topics').replaceChildren();
+$('#counts').textContent=`${board.topics.filter(t=>t.status==='agreed').length} / ${board.topics.length} 個主題已確認`;
+$('#publish').disabled=!board.topics.length||board.topics.some(t=>t.status!=='agreed');
+if(!board.topics.length)$('#topics').append(el('p','還沒有主題。新增第一個考試主題，邀請同伴開始。','muted'));
+for(const t of board.topics){const card=el('section',undefined,'topic');card.append(el('h2',t.title),el('span',labels[t.status],'status '+t.status));card.append(el('p','負責人：'+(t.owner||'尚未指派'),'muted'));
+const notes=el('div',undefined,'notes');for(const n of t.notes)notes.append(el('div',`${n.author} · ${n.confidence}${n.disputed?' · 提出分歧':''}\n\n${n.explanation}`,'note'));card.append(notes);
+if(t.resolution)card.append(el('h3','共同結論'),el('p',t.resolution),el('p','確認人：'+t.resolver,'muted'));
+const details=el('details');details.append(el('summary','新增筆記 / 指派 / 確認結論'));
+const cols=el('div',undefined,'columns');const form=el('form');form.innerHTML='<label>你的解釋<textarea name="explanation" required maxlength="8000"></textarea></label><label>信心 <select name="confidence"><option value="low">低</option><option value="medium" selected>中</option><option value="high">高</option></select></label><label><input type="checkbox" name="disputed"> 我與目前的解釋有分歧</label><p class="muted">新增筆記會重新開啟討論，原結論需再次確認。</p><button>提交筆記</button>';
+form.onsubmit=async e=>{e.preventDefault();await send('notes',{topic:t.id,version:t.version,explanation:form.elements.explanation.value,confidence:form.elements.confidence.value,disputed:form.elements.disputed.checked})};cols.append(form);
+const right=el('div');const owner=el('form');owner.innerHTML='<label>負責人名稱 <input name="owner" required maxlength="80"></label><button>指派負責人</button>';owner.elements.owner.value=t.owner;owner.onsubmit=async e=>{e.preventDefault();await send('owner',{topic:t.id,version:t.version,owner:owner.elements.owner.value})};right.append(owner);
+const resolve=el('form');resolve.innerHTML='<label>共同結論<textarea name="resolution" required maxlength="8000"></textarea></label><p class="muted">至少兩個不同名稱提供筆記後，由負責人檢視所有意見並記錄結論。</p><button>確認結論</button>';resolve.elements.resolution.value=t.resolution;resolve.onsubmit=async e=>{e.preventDefault();await send('resolve',{topic:t.id,version:t.version,resolution:resolve.elements.resolution.value})};right.append(resolve);cols.append(right);details.append(cols);card.append(details);$('#topics').append(card)}
+$('#publications').replaceChildren();for(const p of board.publications){const card=el('section',undefined,'publication');card.append(el('h3',`版本 ${p.id} · ${p.created} UTC · ${p.publisher}`),el('pre',p.guide));const download=el('button','下載 Markdown');download.onclick=()=>{const url=URL.createObjectURL(new Blob([p.guide],{type:'text/markdown;charset=utf-8'}));const a=el('a');a.href=url;a.download=`study-guide-${p.id}.md`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};card.append(download);$('#publications').append(card)}}
+$('#add').onsubmit=async e=>{e.preventDefault();if(await send('topics',{title:e.target.elements.title.value}))e.target.reset()};$('#publish').onclick=()=>send('publish',{});$('#refresh').onclick=()=>{signature='';refresh()};setInterval(refresh,3000);refresh();
+</script>
+</html>
