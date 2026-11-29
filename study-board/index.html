@@ -1,45 +1,145 @@
 <!doctype html>
 <html lang="zh-Hant">
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Study Alignment Board · Group 15</title>
-<meta name="description" content="共同備考看板：追蹤主題涵蓋、信心、分歧與負責人，共同完成讀書指南。">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>讀書看板 · Study Alignment Board</title>
+<meta name="description" content="小組共用的讀書筆記、分歧討論與已確認結論。">
 <link rel="canonical" href="https://xiaoce.me/study-board/">
 <style>
-:root{font-family:system-ui,sans-serif;color:#15342e;background:#f3f5ef}*{box-sizing:border-box}body{margin:0}header{background:#173f35;color:white;padding:32px max(24px,calc((100vw - 1100px)/2))}h1{margin:8px 0;font-size:32px}header p{color:#c6dcd2}main{max-width:1100px;margin:24px auto;padding:0 20px}.bar,.topic,.publication{background:white;border:1px solid #d5dfd5;border-radius:12px;padding:20px;margin-bottom:16px}.bar{display:flex;gap:16px;align-items:center;flex-wrap:wrap}label{display:block;font-size:14px;margin:10px 0}input,textarea,select,button{font:inherit;padding:10px;border:1px solid #bbcbbf;border-radius:6px}input,textarea{max-width:100%}textarea{width:100%;min-height:85px}button{background:#215847;color:white;cursor:pointer}button:disabled{opacity:.45;cursor:default}h2{margin-top:0}h3{font-size:16px}.status{font-size:13px;background:#f3ebca;padding:5px 10px;border-radius:20px;display:inline-block}.agreed{background:#d6eddf}.disputed{background:#ffe0d8}.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.note{background:#f5f7f3;padding:14px;border-left:3px solid #a5beb0;white-space:pre-wrap;overflow-wrap:anywhere}.columns{display:grid;grid-template-columns:1fr 1fr;gap:24px}.muted{color:#536b60;font-size:14px}.error{color:#9c2920}#message{position:sticky;top:0;padding:12px;background:#fff5d9;z-index:2}#message:empty{display:none}pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:12px 0}summary{cursor:pointer;font-weight:600}@media(max-width:650px){.columns{grid-template-columns:1fr}h1{font-size:26px}}
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif;color:#25282e;background:#fff;font-size:16px;line-height:1.6;--ink:#25282e;--muted:#686d76;--line:#e4e6e9;--accent:#304a72}
+*{box-sizing:border-box}body{margin:0}button,input,textarea,select{font:inherit}button,a,input,textarea,select,summary{-webkit-tap-highlight-color:transparent}button{cursor:pointer}button:disabled{cursor:not-allowed;color:#858992;background:#f3f4f5;border-color:#e4e6e9}button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}input:focus,textarea:focus,select:focus{outline:2px solid #c1cce0;outline-offset:1px;border-color:var(--accent)}a{color:inherit;text-underline-offset:4px}.skip{position:absolute;left:20px;top:-100px;background:white;padding:10px;z-index:10}.skip:focus{top:10px}
+.topbar{border-bottom:1px solid var(--line)}.topbar-inner{max-width:1240px;margin:auto;min-height:74px;padding:14px 36px;display:flex;align-items:center;justify-content:space-between;gap:24px}.brand{font-weight:600;text-decoration:none;letter-spacing:-.03em}.brand span{font-weight:400;color:var(--muted);margin-left:12px;font-size:14px;letter-spacing:0}.identity{display:flex;align-items:center;gap:12px}.identity label{font-size:14px;color:var(--muted);white-space:nowrap}.identity input{width:148px;padding:7px 10px}.layout{max-width:1240px;padding:44px 36px 60px;margin:auto;display:grid;grid-template-columns:176px minmax(0,1fr);gap:56px}.sidebar{padding-top:5px}.sidebar-inner{position:sticky;top:28px}.group{margin:0 0 28px;font-size:14px;color:var(--muted)}.group strong{color:var(--ink);font-size:16px;font-weight:600;display:block;margin-bottom:2px}.sidebar nav{display:grid;gap:6px;margin-bottom:36px}.sidebar nav a{font-size:14px;text-decoration:none;padding:8px 0;color:var(--muted)}.sidebar nav a:first-child{color:var(--ink);font-weight:600}.side-label{font-size:14px;color:var(--muted);margin:0 0 8px}#progress-label{font-size:14px;margin:8px 0 0}progress{appearance:none;width:100%;height:3px;border:0;display:block;background:#eceef1}progress::-webkit-progress-bar{background:#eceef1}progress::-webkit-progress-value{background:var(--accent)}progress::-moz-progress-bar{background:var(--accent)}.sidebar-note{font-size:14px;color:var(--muted);line-height:1.8;border-top:1px solid var(--line);padding-top:20px;margin-top:30px}
+main{min-width:0}.page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin:0 0 36px}.eyebrow{font-size:14px;color:var(--muted);margin:0 0 8px}h1{font-family:"Iowan Old Style","Songti TC","Noto Serif TC",serif;font-weight:600;font-size:38px;letter-spacing:.03em;line-height:1.3;margin:0}h2{font-size:19px;font-weight:600;margin:0}h3{font-size:16px;font-weight:600;margin:0}.sync{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:14px;white-space:nowrap}.text-button{padding:0;background:none!important;border:0!important;color:var(--accent);font-size:14px;text-decoration:underline;text-underline-offset:4px}.notice{border-left:2px solid var(--accent);padding:9px 12px;background:#f5f7fa;margin-bottom:24px;font-size:14px}.notice:empty{display:none}.notice.error{border-color:#a23f32;color:#8a3329;background:#fff7f5}
+.section-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:16px}.muted{color:var(--muted);font-size:14px}#counts{margin:0}.add-form{display:flex;align-items:flex-end;gap:10px;margin-bottom:24px}.add-form label{flex:1;min-width:0}.add-form input{width:100%}label{display:block;font-size:14px}input,textarea,select{border:1px solid #cfd3d9;border-radius:3px;background:#fff;color:var(--ink);padding:9px 11px;max-width:100%;font-size:16px}input::placeholder,textarea::placeholder{color:#90959e}label>input:not([type=checkbox]),label>textarea{display:block;margin-top:6px}textarea{width:100%;min-height:116px;resize:vertical;line-height:1.7}button{border:1px solid #cbd0d8;border-radius:3px;background:white;color:var(--ink);padding:9px 15px;font-size:14px;font-weight:500;line-height:1.7}button:hover:not(:disabled){background:#f1f3f6;border-color:#aeb6c2}.primary{background:var(--accent);color:white;border-color:var(--accent)}.primary:hover:not(:disabled){background:#243b5e;border-color:#243b5e}select{appearance:none;padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23686d76' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}.filters{display:flex;gap:24px;border-bottom:1px solid #bfc5ce;margin-bottom:0;overflow-x:auto}.filter{border:0;border-radius:0;background:none;white-space:nowrap;padding:0 0 12px;color:var(--muted);position:relative}.filter:hover:not(:disabled){background:none;border:0;color:var(--ink)}.filter[aria-pressed=true]{color:var(--ink);font-weight:600}.filter[aria-pressed=true]:after{content:"";height:2px;background:var(--accent);position:absolute;bottom:0;left:0;right:0}.filter span{font-size:14px;font-weight:400;margin-left:7px;color:var(--muted)}
+.column-labels,.topic-summary{display:grid;grid-template-columns:minmax(0,1fr) 110px 120px;gap:20px}.column-labels{font-size:14px;color:var(--muted);padding:12px 0;border-bottom:1px solid var(--line)}.topic{border-bottom:1px solid var(--line)}.topic-summary{padding:20px 0;cursor:pointer;list-style:none;align-items:center}.topic-summary::-webkit-details-marker{display:none}.topic-summary::marker{content:""}.topic-summary:hover .topic-title{color:var(--accent)}.topic-title{display:flex;align-items:flex-start;gap:12px;min-width:0}.chevron{width:7px;height:7px;flex:0 0 7px;border-right:1px solid #7b818b;border-bottom:1px solid #7b818b;transform:rotate(-45deg);margin:9px 2px 0 1px}.topic[open]>.topic-summary .chevron{transform:rotate(45deg);margin-top:6px}.topic-title h3{overflow-wrap:anywhere;line-height:1.5}.topic-subtitle{font-size:14px;color:var(--muted);display:block;margin-top:4px}.status{font-size:14px;color:#686d76}.status.agreed{color:#32634a}.status.disputed{color:#a23f32}.status.low-confidence{color:#876329}.owner-name{font-size:14px;overflow-wrap:anywhere}.unassigned{color:#90959e}.topic-content{padding:0 0 28px 22px}.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:24px;margin:4px 0 24px}.note{border-top:1px solid var(--line);padding-top:14px;min-width:0}.note-meta{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}.note-author{font-size:14px;font-weight:600}.note-meta .muted{font-size:14px}.note-body,.resolution-body{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.85;margin:0}.resolution{border-left:2px solid #64806c;padding-left:16px;margin:24px 0}.resolution h4{margin:0 0 8px;font-size:14px;font-weight:600;color:#32634a}.resolution .muted{margin:10px 0 0}.compose{border-top:1px solid var(--line);padding-top:16px}.compose>summary{font-size:14px;color:var(--accent);cursor:pointer;list-style:none;width:fit-content}.compose>summary::-webkit-details-marker{display:none}.compose>summary:before{content:"+";display:inline-block;width:19px}.compose[open]>summary:before{content:"−"}.columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;margin-top:24px}.columns h4{font-size:14px;margin:0 0 16px;font-weight:600}.columns form>label{margin-bottom:16px}.field-row{display:flex;align-items:center;gap:12px}.field-row select{margin-left:10px}.checkbox{display:flex;align-items:flex-start;gap:8px}.checkbox input{margin:5px 0 0;width:15px;height:15px;accent-color:var(--accent)}.form-help{font-size:14px;color:var(--muted);line-height:1.7;margin:12px 0 16px}.review-column{border-left:1px solid var(--line);padding-left:32px}.owner-form{display:flex;align-items:flex-end;gap:8px;margin-bottom:24px}.owner-form label{flex:1;min-width:0}.owner-form input{width:100%}.owner-form button{white-space:nowrap}.empty{padding:32px 0;color:var(--muted);font-size:14px}
+.guide-section{margin-top:52px;scroll-margin-top:24px}.guide-intro{max-width:580px;margin:0 0 24px}.publication{border-top:1px solid var(--line);padding:18px 0}.publication-heading{display:flex;justify-content:space-between;align-items:center;gap:20px}.publication-heading .muted{display:block;margin-top:4px}.guide-content{margin-top:14px}.guide-content summary{font-size:14px;color:var(--accent);cursor:pointer;width:fit-content}.guide-content pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.85;padding:20px 0;margin:0}.footer{border-top:1px solid var(--line);margin-top:42px;padding-top:20px;color:var(--muted);font-size:14px}.footer p{margin:0}.loading{padding:28px 0;color:var(--muted)}
+@media(min-width:900px){.topic-summary .owner-name{padding-left:0}}
+@media(max-width:900px){.layout{grid-template-columns:140px minmax(0,1fr);gap:32px;padding:32px 24px}.topbar-inner{padding:14px 24px}.column-labels,.topic-summary{grid-template-columns:minmax(0,1fr) 90px 82px;gap:12px}.columns{grid-template-columns:1fr;gap:24px}.review-column{border-left:0;border-top:1px solid var(--line);padding:24px 0 0}.brand span{display:none}}
+@media(max-width:650px){.topbar-inner{padding:12px 20px;min-height:66px;gap:12px}.brand{font-size:14px}.identity{gap:8px}.identity label{font-size:14px}.identity input{width:106px;padding:6px 8px}.layout{display:block;padding:28px 20px 40px}.sidebar{display:none}.page-heading{margin-bottom:28px;align-items:flex-start;gap:12px}h1{font-size:32px}.eyebrow{font-size:14px}.sync{display:block;text-align:right;font-size:14px;padding-top:2px}.sync time{display:block;margin-bottom:5px}.section-heading{align-items:baseline}h2{font-size:18px}.add-form{gap:8px}.add-form button{padding:10px 12px}.column-labels{display:none}.topic-summary{grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;padding:18px 0}.topic-summary .owner-name{grid-column:1 / -1;padding-left:22px;margin-top:-2px}.topic-summary .owner-name:before{content:"負責人："}.topic-content{padding-left:0}.notes{gap:20px}.filters{gap:22px}.guide-section{margin-top:40px}.publication-heading{align-items:flex-start;gap:12px}.publication-heading button{padding:7px 10px;white-space:nowrap}.owner-form{gap:8px}#counts{font-size:14px}.guide-intro{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
-<header><small>GROUP 15 · 共同備考</small><h1>Study Alignment Board</h1><p>看見缺漏、釐清分歧，再一起完成讀書指南。</p></header>
-<main><div id="message" role="status" aria-live="polite"></div>
-<section class="bar"><label>你的名稱 <input id="actor" maxlength="80" placeholder="例如 Alice" autocomplete="nickname"></label><span class="muted">每人使用不同名稱；每 3 秒同步。所有訪客共用此課堂示範看板。</span><button id="refresh">立即同步</button></section>
-<section class="bar"><form id="add"><label>新增考試主題 <input name="title" required maxlength="200" placeholder="例如 Database transactions"></label><button>新增主題</button></form><span id="counts"></span></section>
-<div id="topics"></div>
-<section class="bar"><div><h2>共同讀書指南</h2><p class="muted">所有主題由至少兩位成員提供筆記、指派負責人並確認結論後，才能發布。</p></div><button id="publish">發布目前指南</button></section>
-<div id="publications"></div><p class="muted">課堂原型：所有訪客可查看與新增筆記；名稱是自我識別，無帳號驗證。請僅填寫非敏感範例資料。</p></main>
+</head>
+<body>
+<a class="skip" href="#main">跳到看板內容</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#main">Study Alignment Board<span>小組共用筆記</span></a>
+    <div class="identity"><label for="actor">你的名字</label><input id="actor" maxlength="80" placeholder="填入名字" autocomplete="nickname"></div>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar" aria-label="看板導覽">
+    <div class="sidebar-inner">
+      <p class="group"><strong>Group 15</strong>CSIC30216</p>
+      <nav><a href="#topics-section">主題筆記</a><a href="#guide-section">已發布指南</a></nav>
+      <p class="side-label">整理進度</p>
+      <progress id="progress" value="0" max="1" aria-label="已確認主題比例"></progress>
+      <p id="progress-label">等待載入</p>
+      <p class="sidebar-note">共用示範看板<br>所有訪客看到同一份筆記。</p>
+    </div>
+  </aside>
+  <main id="main">
+    <div class="page-heading">
+      <div><p class="eyebrow">小組筆記 / Group 15</p><h1>讀書看板</h1></div>
+      <div class="sync"><time id="synced">連線中</time><button id="refresh" class="text-button">重新整理</button></div>
+    </div>
+    <div id="message" class="notice" role="status" aria-live="polite"></div>
+    <section id="topics-section" aria-labelledby="topics-heading">
+      <div class="section-heading"><h2 id="topics-heading">考試主題</h2><p id="counts" class="muted">載入中</p></div>
+      <form id="add" class="add-form">
+        <label>新增主題<input name="title" required maxlength="200" placeholder="例如：交易與並行控制"></label>
+        <button class="primary">新增</button>
+      </form>
+      <div id="filters" class="filters" role="group" aria-label="篩選主題">
+        <button class="filter" data-filter="all" aria-pressed="true">全部<span></span></button>
+        <button class="filter" data-filter="pending" aria-pressed="false">待處理<span></span></button>
+        <button class="filter" data-filter="disputed" aria-pressed="false">有分歧<span></span></button>
+        <button class="filter" data-filter="agreed" aria-pressed="false">已確認<span></span></button>
+      </div>
+      <div class="column-labels" aria-hidden="true"><span>主題 / 筆記</span><span>狀態</span><span>負責人</span></div>
+      <div id="topics" aria-busy="true"><p class="loading">正在讀取小組筆記…</p></div>
+    </section>
+    <section id="guide-section" class="guide-section" aria-labelledby="guide-heading">
+      <div class="section-heading"><h2 id="guide-heading">共同讀書指南</h2><button id="publish" disabled>發布指南</button></div>
+      <p id="publish-help" class="muted guide-intro">每個主題需有兩位成員的筆記，再由負責人確認結論，才能發布。</p>
+      <div id="publications"></div>
+    </section>
+    <footer class="footer"><p>這是公開的課堂示範。名字由使用者自行填寫，請勿放入個資或私人筆記。</p></footer>
+    <noscript><p>請啟用 JavaScript，才能載入與編輯共享看板。</p></noscript>
+  </main>
+</div>
 <script>
 const API_BASE='https://study-alignment-board-xiaoce.xiao-ce.chatgpt.site';
-const $=s=>document.querySelector(s);let board={topics:[],publications:[]},signature='';
+const $=s=>document.querySelector(s);
+let board={topics:[],publications:[]},signature='',filter='all',loaded=false,rendered=false;
+const labels={'not covered':'尚未涵蓋','needs review':'待確認','low confidence':'信心偏低','disputed':'有分歧','agreed':'已確認'};
+const confidenceLabels={low:'低',medium:'中',high:'高'};
 $('#actor').value=sessionStorage.getItem('actor')||'';
 $('#actor').oninput=()=>sessionStorage.setItem('actor',$('#actor').value);
 function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
-function message(t,error=false){$('#message').textContent=t;$('#message').className=error?'error':''}
-async function refresh(){try{const r=await fetch(API_BASE+'/api/board');if(!r.ok)throw Error('無法載入看板');board=await r.json();render()}catch(e){message(e.message,true)}}
-async function send(action,data){try{const actor=$('#actor').value.trim();if(!actor)throw Error('請先填寫你的名稱');const r=await fetch(API_BASE+'/api/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,actor})});const result=await r.json();if(!r.ok)throw Error(result.error);board=result;signature='';render(true);message('已儲存並同步');return true}catch(e){message(e.message,true);return false}}
-const labels={'not covered':'尚未涵蓋','needs review':'待共同確認','low confidence':'信心偏低','disputed':'有分歧','agreed':'已確認'};
-function render(force=false){const next=JSON.stringify(board);if(next===signature)return;
-// Do not erase an in-progress contribution when another client changes the board.
-if(!force&&$('#topics').contains(document.activeElement))return;
-signature=next;$('#topics').replaceChildren();
-$('#counts').textContent=`${board.topics.filter(t=>t.status==='agreed').length} / ${board.topics.length} 個主題已確認`;
-$('#publish').disabled=!board.topics.length||board.topics.some(t=>t.status!=='agreed');
-if(!board.topics.length)$('#topics').append(el('p','還沒有主題。新增第一個考試主題，邀請同伴開始。','muted'));
-for(const t of board.topics){const card=el('section',undefined,'topic');card.append(el('h2',t.title),el('span',labels[t.status],'status '+t.status));card.append(el('p','負責人：'+(t.owner||'尚未指派'),'muted'));
-const notes=el('div',undefined,'notes');for(const n of t.notes)notes.append(el('div',`${n.author} · ${n.confidence}${n.disputed?' · 提出分歧':''}\n\n${n.explanation}`,'note'));card.append(notes);
-if(t.resolution)card.append(el('h3','共同結論'),el('p',t.resolution),el('p','確認人：'+t.resolver,'muted'));
-const details=el('details');details.append(el('summary','新增筆記 / 指派 / 確認結論'));
-const cols=el('div',undefined,'columns');const form=el('form');form.innerHTML='<label>你的解釋<textarea name="explanation" required maxlength="8000"></textarea></label><label>信心 <select name="confidence"><option value="low">低</option><option value="medium" selected>中</option><option value="high">高</option></select></label><label><input type="checkbox" name="disputed"> 我與目前的解釋有分歧</label><p class="muted">新增筆記會重新開啟討論，原結論需再次確認。</p><button>提交筆記</button>';
-form.onsubmit=async e=>{e.preventDefault();await send('notes',{topic:t.id,version:t.version,explanation:form.elements.explanation.value,confidence:form.elements.confidence.value,disputed:form.elements.disputed.checked})};cols.append(form);
-const right=el('div');const owner=el('form');owner.innerHTML='<label>負責人名稱 <input name="owner" required maxlength="80"></label><button>指派負責人</button>';owner.elements.owner.value=t.owner;owner.onsubmit=async e=>{e.preventDefault();await send('owner',{topic:t.id,version:t.version,owner:owner.elements.owner.value})};right.append(owner);
-const resolve=el('form');resolve.innerHTML='<label>共同結論<textarea name="resolution" required maxlength="8000"></textarea></label><p class="muted">至少兩個不同名稱提供筆記後，由負責人檢視所有意見並記錄結論。</p><button>確認結論</button>';resolve.elements.resolution.value=t.resolution;resolve.onsubmit=async e=>{e.preventDefault();await send('resolve',{topic:t.id,version:t.version,resolution:resolve.elements.resolution.value})};right.append(resolve);cols.append(right);details.append(cols);card.append(details);$('#topics').append(card)}
-$('#publications').replaceChildren();for(const p of board.publications){const card=el('section',undefined,'publication');card.append(el('h3',`版本 ${p.id} · ${p.created} UTC · ${p.publisher}`),el('pre',p.guide));const download=el('button','下載 Markdown');download.onclick=()=>{const url=URL.createObjectURL(new Blob([p.guide],{type:'text/markdown;charset=utf-8'}));const a=el('a');a.href=url;a.download=`study-guide-${p.id}.md`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};card.append(download);$('#publications').append(card)}}
-$('#add').onsubmit=async e=>{e.preventDefault();if(await send('topics',{title:e.target.elements.title.value}))e.target.reset()};$('#publish').onclick=()=>send('publish',{});$('#refresh').onclick=()=>{signature='';refresh()};setInterval(refresh,3000);refresh();
+function message(text,error=false){$('#message').textContent=text;$('#message').className=error?'notice error':'notice'}
+function markSynced(){const now=new Date();$('#synced').dateTime=now.toISOString();$('#synced').textContent='同步於 '+now.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false})}
+async function refresh(){try{const r=await fetch(API_BASE+'/api/board');if(!r.ok)throw Error('無法載入筆記，請稍後再試。');board=await r.json();loaded=true;render();markSynced()}catch(e){$('#synced').textContent='連線中斷';message(e.message,true)}}
+async function send(action,data){try{const actor=$('#actor').value.trim();if(!actor){$('#actor').focus();throw Error('先在右上角填入你的名字。')}const r=await fetch(API_BASE+'/api/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,actor})});const result=await r.json();if(!r.ok)throw Error(result.error);board=result;loaded=true;signature='';render(true);markSynced();message('已儲存。');return true}catch(e){message(e.message,true);return false}}
+function matches(t,value){return value==='all'||(value==='pending'?t.status!=='agreed':t.status===value)}
+function makeTopic(t,openTopics,openForms,firstRender){
+  const topic=el('details',undefined,'topic');topic.dataset.topic=t.id;
+  topic.open=openTopics.has(String(t.id))||(firstRender&&board.topics.length===1);
+  const summary=el('summary',undefined,'topic-summary');
+  const title=el('div',undefined,'topic-title');const chevron=el('span',undefined,'chevron');chevron.setAttribute('aria-hidden','true');
+  const titleText=el('div');titleText.append(el('h3',t.title),el('span',`${t.notes.length} 則筆記`,'topic-subtitle'));title.append(chevron,titleText);
+  summary.append(title,el('span',labels[t.status],'status '+t.status.replaceAll(' ','-')),el('span',t.owner||'尚未指派','owner-name'+(t.owner?'':' unassigned')));topic.append(summary);
+  const content=el('div',undefined,'topic-content');
+  if(t.notes.length){const notes=el('div',undefined,'notes');for(const n of t.notes){const note=el('article',undefined,'note');const meta=el('div',undefined,'note-meta');meta.append(el('span',n.author,'note-author'),el('span','信心：'+confidenceLabels[n.confidence]+(n.disputed?' · 有分歧':''),'muted'));note.append(meta,el('p',n.explanation,'note-body'));notes.append(note)}content.append(notes)}
+  else content.append(el('p','還沒有筆記。先寫下你對這個主題的解釋。','muted'));
+  if(t.resolution){const resolution=el('section',undefined,'resolution');resolution.append(el('h4','共同結論'),el('p',t.resolution,'resolution-body'),el('p',t.resolver+' 確認','muted'));content.append(resolution)}
+  const compose=el('details',undefined,'compose');compose.dataset.form=t.id;compose.open=openForms.has(String(t.id));compose.append(el('summary','新增筆記與整理結論'));
+  const cols=el('div',undefined,'columns');const form=el('form');
+  form.innerHTML='<h4>新增你的筆記</h4><label>解釋<textarea name="explanation" required maxlength="8000" placeholder="寫下你的理解；有不確定的地方也可以註明。"></textarea></label><label class="field-row">信心程度<select name="confidence"><option value="low">低</option><option value="medium" selected>中</option><option value="high">高</option></select></label><label class="checkbox"><input type="checkbox" name="disputed"><span>我對目前的解釋有不同意見</span></label><p class="form-help">新增筆記後，這個主題需要重新確認。</p><button class="primary">提交筆記</button>';
+  form.onsubmit=async e=>{e.preventDefault();await send('notes',{topic:t.id,version:t.version,explanation:form.elements.explanation.value,confidence:form.elements.confidence.value,disputed:form.elements.disputed.checked})};cols.append(form);
+  const review=el('div',undefined,'review-column');review.append(el('h4','整理共同結論'));
+  const owner=el('form',undefined,'owner-form');owner.innerHTML='<label>負責人<input name="owner" required maxlength="80" placeholder="填入成員名字"></label><button>指派</button>';owner.elements.owner.value=t.owner;
+  owner.onsubmit=async e=>{e.preventDefault();await send('owner',{topic:t.id,version:t.version,owner:owner.elements.owner.value})};review.append(owner);
+  const resolve=el('form');resolve.innerHTML='<label>共同結論<textarea name="resolution" required maxlength="8000" placeholder="記下核對後的結論與參考依據。"></textarea></label><p class="form-help">至少兩位成員提交筆記後，由負責人核對並確認。</p><button>確認結論</button>';resolve.elements.resolution.value=t.resolution;
+  resolve.onsubmit=async e=>{e.preventDefault();await send('resolve',{topic:t.id,version:t.version,resolution:resolve.elements.resolution.value})};review.append(resolve);cols.append(review);compose.append(cols);content.append(compose);topic.append(content);return topic;
+}
+function render(force=false){
+  const next=JSON.stringify(board);if(next===signature)return;
+  // Keep drafts intact while a member is editing; server versions reject stale submissions.
+  if(!force&&$('#topics').contains(document.activeElement))return;
+  const firstRender=!rendered;rendered=true;
+  const openTopics=new Set([...document.querySelectorAll('.topic[open]')].map(e=>e.dataset.topic));
+  const openForms=new Set([...document.querySelectorAll('.compose[open]')].map(e=>e.dataset.form));
+  const openGuides=new Set([...document.querySelectorAll('.guide-content[open]')].map(e=>e.dataset.guide));
+  signature=next;
+  const agreed=board.topics.filter(t=>t.status==='agreed').length;
+  $('#counts').textContent=`${board.topics.length} 個主題 · ${board.topics.length-agreed} 個待處理`;
+  $('#progress').max=Math.max(1,board.topics.length);$('#progress').value=agreed;$('#progress-label').textContent=`${agreed} / ${board.topics.length} 個已確認`;
+  for(const button of document.querySelectorAll('[data-filter]')){button.setAttribute('aria-pressed',String(filter===button.dataset.filter));button.querySelector('span').textContent=board.topics.filter(t=>matches(t,button.dataset.filter)).length}
+  $('#topics').replaceChildren();$('#topics').setAttribute('aria-busy','false');
+  const visible=board.topics.filter(t=>matches(t,filter));
+  if(!visible.length)$('#topics').append(el('p',!board.topics.length?'還沒有主題。在上方新增一個，開始整理筆記。':'這個分類目前沒有主題。','empty'));
+  for(const t of visible)$('#topics').append(makeTopic(t,openTopics,openForms,firstRender));
+  const canPublish=board.topics.length>0&&agreed===board.topics.length;
+  $('#publish').disabled=!canPublish;
+  $('#publish-help').textContent=canPublish?'所有主題都已確認。可以將目前的共同結論存成一版指南。':'每個主題需有兩位成員的筆記，再由負責人確認結論，才能發布。';
+  $('#publications').replaceChildren();
+  if(!board.publications.length)$('#publications').append(el('p','還沒有發布的版本。','muted'));
+  for(const p of board.publications){
+    const publication=el('article',undefined,'publication');const heading=el('div',undefined,'publication-heading');const meta=el('div');
+    const date=new Date(p.created.replace(' ','T')+'Z');const when=Number.isNaN(date.getTime())?p.created:date.toLocaleString('zh-TW',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
+    meta.append(el('h3',`讀書指南 · 第 ${p.id} 版`),el('span',`${when} · ${p.publisher}`,'muted'));
+    const download=el('button','下載 Markdown');download.setAttribute('aria-label',`下載第 ${p.id} 版讀書指南`);
+    download.onclick=()=>{const url=URL.createObjectURL(new Blob([p.guide],{type:'text/markdown;charset=utf-8'}));const a=el('a');a.href=url;a.download=`study-guide-${p.id}.md`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+    heading.append(meta,download);const guide=el('details',undefined,'guide-content');guide.dataset.guide=p.id;guide.open=openGuides.has(String(p.id));guide.append(el('summary','閱讀內容'),el('pre',p.guide));publication.append(heading,guide);$('#publications').append(publication);
+  }
+}
+$('#add').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget;if(await send('topics',{title:form.elements.title.value}))form.reset()};
+$('#publish').onclick=()=>send('publish',{});
+$('#refresh').onclick=()=>{signature='';refresh()};
+$('#filters').onclick=e=>{const button=e.target.closest('[data-filter]');if(!button||!loaded)return;filter=button.dataset.filter;signature='';render(true)};
+setInterval(refresh,3000);refresh();
 </script>
+</body>
 </html>
