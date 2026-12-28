@@ -4,8 +4,6 @@
 
 用 Vibe Coding 跟 AI（Claude）一起做的單頁式個人學術網站。整個網站就是一個 `index.html`，CSS 和 JavaScript 都直接寫在裡面，用 GitHub Pages 公開。
 
-![首頁](screenshots/home.png)
-
 ---
 
 ## 一、動機與目標
@@ -51,8 +49,6 @@ PDF 履歷看不出研究方向之間的關係，所以我想做一個能**互�
 ### F6 響應式設計
 
 手機寬度（390px）不會出現橫向捲軸。左側目錄會改成置頂的頁首，收成漢堡選單，展開後按鈕變成 ✕，目前所在的區塊會標示出來；點選單外面的地方會自動收起來。
-
-<img src="screenshots/mobile.png" alt="手機版" width="300">
 
 ### F8 兩隻機器人
 
