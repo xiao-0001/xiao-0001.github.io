@@ -527,6 +527,35 @@ main { min-width: 0; }
     margin-top: 0.1875rem;
 }
 
+/* A joint project names its partner institutions on one line, each with its mark */
+.exp-partners {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 1.25rem;
+    margin: 0.55rem 0 0.15rem;
+    font-family: var(--sans, inherit);
+    font-size: 0.8125rem;
+}
+
+.exp-partners-label {
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+}
+
+.exp-partners a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.exp-partners img {
+    height: 1.35rem;
+    width: auto;
+}
+
 .exp-date,
 .award-date {
     font-family: var(--sans);
@@ -1175,6 +1204,33 @@ main { min-width: 0; }
             <h2>Research Experience</h2>
 
             <div class="timeline">
+                <div class="timeline-item">
+                    <div class="exp-item exp-item-logo">
+                        <div class="org-logo-wrap org-logo-iis">
+                            <img src="sinica_iis_logo.jpg" alt="Institute of Information Science, Academia Sinica logo" class="org-logo-img" width="56" height="56" loading="lazy">
+                        </div>
+                        <div class="exp-logo-content">
+                        <div class="exp-header">
+                            <div>
+                                <h3>AgriLoop: Language-Guided Greenhouse Robots</h3>
+                                <p class="exp-role">Student Researcher, Taiwan&ndash;Germany Joint Research Project</p>
+                            </div>
+                            <span class="exp-date">Oct. 2026 &ndash; Present</span>
+                        </div>
+                        <p class="exp-partners">
+                            <span class="exp-partners-label">Partners</span>
+                            <a href="https://www.iis.sinica.edu.tw/en/index.html" target="_blank" rel="noopener noreferrer"><img src="sinica_iis_logo.jpg" alt="" width="24" height="24" loading="lazy">Academia Sinica</a>
+                            <a href="https://www.uni-bonn.de/en" target="_blank" rel="noopener noreferrer"><img src="bonn_logo.svg" alt="" width="62" height="24" loading="lazy">University of Bonn</a>
+                            <a href="https://www.nycu.edu.tw/nycu/en/index" target="_blank" rel="noopener noreferrer"><img src="nycu_logo.png" alt="" width="24" height="24" loading="lazy">NYCU</a>
+                        </p>
+                        <ul>
+                            <li>A joint project of Academia Sinica, NYCU, and the University of Bonn on greenhouse robots that growers can direct in plain language. The Taiwan side develops the language and decision layer; Bonn contributes the robot platform, crop perception, and greenhouse trials.</li>
+                            <li>I lead the Taiwan-side simulation prototype: an agent in a virtual greenhouse that follows an instruction, <strong>checks what it actually achieved, and replans</strong> when the result falls short. I am also studying <strong>world action models</strong> as a way to predict an action's outcome before taking it.</li>
+                        </ul>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="timeline-item">
                     <div class="exp-item exp-item-logo">
                         <div class="org-logo-wrap org-logo-iis">
