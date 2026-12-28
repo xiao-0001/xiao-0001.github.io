@@ -562,6 +562,9 @@ main { min-width: 0; }
 /* A wide wordmark at the same height as a round seal looks twice its size: it gets less height */
 .exp-partners img.wide { height: 1.45rem; }
 
+/* A solid square fills its box where a round seal does not, so it also reads larger */
+.exp-partners img.block { height: 1.75rem; }
+
 .exp-date,
 .award-date {
     font-family: var(--sans);
@@ -1223,7 +1226,7 @@ main { min-width: 0; }
                         <p class="exp-partners">
                             <span class="exp-partners-label">Partners</span>
                             <a href="https://www.iis.sinica.edu.tw/en/index.html" target="_blank" rel="noopener noreferrer"><img src="sinica_iis_logo.jpg" alt="" width="24" height="24" loading="lazy">Academia Sinica</a>
-                            <a href="https://www.uni-bonn.de/en" target="_blank" rel="noopener noreferrer"><img src="bonn_logo.svg" alt="" width="24" height="24" loading="lazy">University of Bonn</a>
+                            <a href="https://www.uni-bonn.de/en" target="_blank" rel="noopener noreferrer"><img src="bonn_logo.svg" alt="" class="block" width="24" height="24" loading="lazy">University of Bonn</a>
                             <a href="https://www.nycu.edu.tw/nycu/en/index" target="_blank" rel="noopener noreferrer"><img src="nycu_logo.png" alt="" width="24" height="24" loading="lazy">NYCU</a>
                             <a href="https://www.nstc.gov.tw/?l=en" target="_blank" rel="noopener noreferrer"><img src="nstc_logo.svg" alt="" class="wide" height="24" loading="lazy">NSTC</a>
                         </p>
