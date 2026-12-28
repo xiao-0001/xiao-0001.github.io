@@ -21,6 +21,7 @@
     var UNIT = 1e-5;                 // mesh coordinates are int16 in units of 0.01 mm
     var TIP = [0, -0.089, 0];        // the point between the jaw pads, in the Fixed_Jaw frame
     var HOME = [0, -1.9, 1.75, 0.9, 0, 0.5];
+    var OPEN = 0.42, CLEAR = 0.2;    // jaw angle when ready to pick; how much wider than a thing it opens around it
     var PAD = 0.010;                 // the fixed jaw's pad sits this far to one side of the hand's centre line
     var SIDE = { yaw: 0.12, pitch: 0.42, span: 0.56, ox: 0.5, oy: 0.8 };        // camera: orbit, look down, metres of height shown, where the base sits
     var ABOVE = { yaw: Math.PI, pitch: Math.PI / 2, span: 0.47, ox: 0.5, oy: 0.6 };
@@ -301,6 +302,11 @@
             return err < 0.007 && Math.abs(gr - wr) + Math.abs(gb - wb) * gr + Math.abs(z - wz) < 0.005;
         }
 
+        // The jaw angle that just closes on a thing: the pads are 20 mm apart at 0 and open 65 mm per radian
+        function fit(o) {
+            var rel = mmul(transpose(s.pose[5].m), o.m);
+            return clamp((2 * (Math.abs(rel[0]) * o.hx + Math.abs(rel[3]) * o.hy) - 0.021) / 0.065, 0, 0.6);
+        }
         // Only one jaw moves, so the hand cannot centre on a thing: it has to stand to one side, with
         // the fixed pad against the thing's face. Returns that sideways shift, in the ground plane.
         function offset(o) {
@@ -327,15 +333,15 @@
                     if (j.kind === 'pick' && j.thing) {
                         held = j.thing;
                         grip = mmul(transpose(s.pose[5].m), held.m);              // keep it as it sat in the hand
-                        // the jaw angle that just closes on it: the pads are 20 mm apart at 0 and open 65 mm per radian
-                        var ax = Math.abs(grip[0]), ay = Math.abs(grip[3]);
-                        shut = clamp((2 * (ax * held.hx + ay * held.hy) - 0.021) / 0.065, 0, 0.6);
+                        shut = fit(held);
                     } else if (j.kind === 'place' && held) { held.t = [j.x, j.y, j.z]; held.m = facing(j.x, j.y); held = null; }
                     next('up');
                 }
             } else { done = reach(j.x + off[0], j.y + off[1], high, pace); if (done || now - j.since > 2500) job = null; }
-            if (j.kind === 'pick') return j.phase === 'over' || j.phase === 'down' ? 0.9 : (held ? shut : 0);
-            return j.phase === 'over' || j.phase === 'down' ? shut : 0.9;
+            // The jaw opens only as far as the thing needs, plus a little clearance: thrown wide open,
+            // with one jaw fixed and the other splayed out, the hand looks broken rather than ready.
+            if (j.kind === 'pick') return j.phase === 'over' || j.phase === 'down' ? (o ? fit(o) + CLEAR : OPEN) : (held ? shut : 0);
+            return j.phase === 'over' || j.phase === 'down' ? shut : shut + CLEAR;
         }
         // On its own: move one thing somewhere else, sometimes onto another
         function plan(now) {
@@ -419,11 +425,11 @@
             } else if (carrying) {                                               // yours until you set it down: it goes where the mouse goes
                 if (m) reach(m[0], m[1], m[2], 0.25); else reach(wr * Math.sin(wb), -wr * Math.cos(wb), HOVER, 0.25);
                 want = shut;
-            } else if (here) { reach(m[0], m[1], m[2], 0.25); want = 0.9; wait = now + 1200; }       // hovering over the cursor, jaws open
-            else { reach(0.02, -0.14, HOVER + 0.04, 0.06); want = held ? shut : 0.55; }
+            } else if (here) { reach(m[0], m[1], m[2], 0.25); want = OPEN; wait = now + 1200; }      // hovering over the cursor, jaws ready
+            else { reach(0.02, -0.14, HOVER + 0.04, 0.06); want = held ? shut : 0.3; }
 
             var t2 = (now - tap) / 620;
-            if (!held && !job && t2 >= 0 && t2 < 1) want = 0.45 + 0.4 * Math.cos(t2 * 6.2832 * 2);
+            if (!held && !job && t2 >= 0 && t2 < 1) want = 0.24 + 0.2 * Math.cos(t2 * 6.2832 * 2);
             jaw += (want - jaw) * 0.3;
             q[5] = jaw;
             var tip = fk(q, s.pose);
