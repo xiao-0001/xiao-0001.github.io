@@ -385,6 +385,23 @@ main { min-width: 0; }
     height: 100%;
 }
 
+/* Sections rise into place the first time they scroll into view. The hidden state is only ever
+   applied by script (the .reveal class), so without JavaScript everything is simply there. */
+.reveal {
+    opacity: 0;
+    transform: translateY(1.25rem);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.reveal.in {
+    opacity: 1;
+    transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; transition: none; }
+}
+
 @media (max-width: 1239px), (max-height: 799px) {
     .arm { display: none; }
 }
@@ -878,6 +895,8 @@ main { min-width: 0; }
 
 /* ===== Print (CV sites get printed and saved to PDF) ===== */
 @media print {
+    .reveal { opacity: 1 !important; transform: none !important; }
+
     :root {
         --bg: #ffffff;
         --text: #000000;
@@ -1492,6 +1511,18 @@ main { min-width: 0; }
                 showToast((await copyText(text)) ? 'Copied to clipboard' : 'Copy failed');
             });
         });
+
+        /* ---- Sections fade up as they scroll into view, once ---- */
+        (function () {
+            const blocks = document.querySelectorAll('main .section, main .affil, .colophon');
+            if (!('IntersectionObserver' in window)) return;
+            const seen = new IntersectionObserver(entries => entries.forEach(e => {
+                if (!e.isIntersecting) return;
+                e.target.classList.add('in');
+                seen.unobserve(e.target);
+            }), { rootMargin: '0px 0px -8% 0px' });
+            blocks.forEach(b => { b.classList.add('reveal'); seen.observe(b); });
+        })();
 
         /* ---- Scroll: active nav link ---- */
         const navAnchors = [...document.querySelectorAll('.nav-links a')];
