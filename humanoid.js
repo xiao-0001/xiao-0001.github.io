@@ -190,7 +190,7 @@
         else if (now - turned < 700) { want = 0; face = heading; }                        // a beat at rest, then back to the cursor
         else if (pointer && Math.sqrt(Math.pow(pointer[0] - cx, 2) + Math.pow(pointer[1] - cyy, 2)) < r.width * 1.5) {      // only a cursor in its own corner counts
             var dx = pointer[0] - cx, dy = pointer[1] - cyy, dist = Math.sqrt(dx * dx + dy * dy);
-            want = dist > r.width * 0.55 ? 1 : 0;                 // off it: go. On it: stop
+            want = dist > r.width * 0.55 ? 0.72 : 0;                 // off it: go. On it: stop
             // it runs toward the cursor, all the way round: up the screen is away from the camera, so
             // a cursor above it shows its back. With the cursor on it, it turns to face you.
             var near = smooth(1.6 - dist / (r.width * 0.5));
@@ -203,7 +203,7 @@
         look += (lookAt - look) * (1 - Math.pow(0.01, dt));
 
         var go = smooth(speed * 12), v = speed;                   // go: 0 standing .. 1 running
-        var rate = 6.2832 * (0.8 + 0.95 * v);                    // strides per second
+        var rate = 6.2832 * (0.8 + 0.8 * v);                    // strides per second
         phase += rate * dt * go;
         
         // a jump: crouch, leave the ground, land
