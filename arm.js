@@ -1,7 +1,8 @@
 /*
  * An SO-ARM100 in the left margin that you operate.
  *
- *   - It works on its own: it keeps picking the objects up and moving or stacking them.
+ *   - It works on its own, in short bouts chosen by chance: shuffling the objects about, building a
+ *     pile, taking one apart, laying them out along an arc, or pausing to look around.
  *   - Bring the mouse over it and it stops to follow the cursor, gripper open above it.
  *   - Click an object and it goes and picks that one up. The object then travels with your mouse
  *     until you click again, which sets it down there (on another object, if you click one).
@@ -323,7 +324,7 @@
             job = { kind: kind, x: x, y: y, z: z, thing: o, phase: 'over', since: performance.now(), mine: mine };
         }
         function work(now) {
-            var j = job, high = Math.max(HOVER, j.z + 0.04), done, pace = j.mine ? 0.2 : 0.13;
+            var j = job, high = Math.max(HOVER, j.z + 0.04), done, pace = j.mine ? 0.2 : (j.pace || 0.13);
             function next(p) { j.phase = p; j.since = now; }
             var o = j.kind === 'pick' ? j.thing : held, off = o ? offset(o) : [0, 0];
             if (j.phase === 'over') { done = reach(j.x + off[0], j.y + off[1], high, pace); if (done || now - j.since > 2500) next('down'); }
@@ -344,16 +345,58 @@
             if (j.kind === 'pick') return j.phase === 'over' || j.phase === 'down' ? (o ? fit(o) + CLEAR : OPEN) : (held ? shut : 0);
             return j.phase === 'over' || j.phase === 'down' ? shut : shut + CLEAR;
         }
-        // On its own: move one thing somewhere else, sometimes onto another
+        // On its own it does not just shuffle at random. It works in short bouts, each with an aim, and
+        // picks the next bout by chance: shuffle things about, build a pile, take a pile apart, lay
+        // things out along an arc, or stop and look around. Pace and pauses vary from move to move.
+        var mood = { kind: 'shuffle', left: 0 }, lastMoved = null, rest = [0.02, -0.14, HOVER + 0.04];
+        function rnd(lo, hi) { return lo + Math.random() * (hi - lo); }
+        function any(list) { return list[Math.random() * list.length | 0]; }
+        function polar(r, b) { return [r * Math.sin(b), -r * Math.cos(b)]; }
+        function somewhere() { return polar(rnd(NEAR + 0.01, FAR - 0.01), rnd(-1.2, 1.2)); }
+        function tops() { return things.filter(function (o) { return o !== held && topmost(o.t[0], o.t[1], 0.02, held) === o; }); }
+        function tallest(list) { return list.slice().sort(function (u, v) { return v.t[2] - u.t[2]; })[0]; }
+        function piled(o) { return o.t[2] - o.hz > 0.004; }                      // it sits on something
+        function choose() {
+            var t = tops(), high = t.filter(piled), roll = Math.random(), b0;
+            if (roll < 0.14) mood = { kind: 'look', left: 1 + (Math.random() * 2 | 0) };
+            else if (roll < 0.34 && high.length) mood = { kind: 'scatter', left: 1 + (Math.random() * 4 | 0) };
+            else if (roll < 0.56 && t.length > 1) mood = { kind: 'pile', left: 2 + (Math.random() * 3 | 0), base: any(t) };
+            else if (roll < 0.72) { b0 = rnd(-1.1, -0.2); mood = { kind: 'row', left: 3 + (Math.random() * 3 | 0), r: rnd(0.15, 0.18), b: b0, step: rnd(0.34, 0.42), n: 0, done: [] }; }
+            else mood = { kind: 'shuffle', left: 2 + (Math.random() * 4 | 0) };
+        }
+        function go(kind, x, y) { start(kind, x, y, false); job.pace = rnd(0.095, 0.17); }
         function plan(now) {
             if (now < wait) return;
-            var tops = things.filter(function (o) { return o !== held && topmost(o.t[0], o.t[1], 0.02, held) === o; }), o, r, b;
-            if (held) {
-                o = Math.random() < 0.4 ? tops[Math.random() * tops.length | 0] : null;
-                if (o) start('place', o.t[0], o.t[1], false);
-                else { r = NEAR + 0.01 + Math.random() * (FAR - NEAR - 0.02); b = -1.2 + Math.random() * 2.4; start('place', r * Math.sin(b), -r * Math.cos(b), false); }
-                wait = now + 900;
-            } else { o = tops[Math.random() * tops.length | 0]; start('pick', o.t[0], o.t[1], false); wait = 0; }
+            var t, o, c, spot;
+            if (held) {                                                          // where does this one go?
+                t = tops();
+                if (mood.kind === 'pile' && mood.base) { c = topmost(mood.base.t[0], mood.base.t[1], 0.02, held); spot = c ? [c.t[0], c.t[1]] : somewhere(); }
+                else if (mood.kind === 'row') { spot = polar(mood.r, mood.b + mood.step * mood.n++); mood.done.push(held); }
+                else if (mood.kind === 'shuffle' && t.length && Math.random() < 0.3) { c = any(t); spot = [c.t[0], c.t[1]]; }
+                else spot = somewhere();
+                go('place', spot[0], spot[1]);
+                lastMoved = held; mood.left--;
+                job.pause = Math.random() < 0.2 ? rnd(1400, 2600) : rnd(150, 1000);         // once it is down: now and then it stops to think
+                rest = Math.random() < 0.5 ? [0.02, -0.14, HOVER + 0.04] : somewhere().concat(rnd(HOVER + 0.02, 0.13));
+                return;
+            }
+            if (mood.left <= 0) choose();
+            t = tops();
+            if (mood.kind === 'look') {                                          // drift to a new spot, sometimes snapping the jaws
+                rest = somewhere().concat(rnd(HOVER + 0.02, 0.14));
+                if (Math.random() < 0.35) tap = now + 500;
+                mood.left--; wait = now + rnd(900, 2200);
+                return;
+            }
+            if (mood.kind === 'scatter') o = tallest(t.filter(piled));
+            else if (mood.kind === 'pile') {
+                c = topmost(mood.base.t[0], mood.base.t[1], 0.02, held);
+                o = any(t.filter(function (u) { return u !== c && !piled(u); })) || any(t.filter(function (u) { return u !== c; }));
+            } else if (mood.kind === 'row') o = any(t.filter(function (u) { return mood.done.indexOf(u) < 0; }));
+            else o = any(t.filter(function (u) { return u !== lastMoved; })) || any(t);
+            if (!o) { mood.left = 0; return; }                                   // nothing fits this bout: think of another
+            go('pick', o.t[0], o.t[1]);
+            wait = 0;
         }
         // The thing drawn under a point of the screen, if any
         function under(x, y) {
@@ -422,12 +465,12 @@
                     if (j.kind === 'pick' && held) carrying = true;
                     else if (queued) { start('pick', queued.t[0], queued.t[1], true); queued = null; }
                     else wait = now + 1600;
-                }
+                } else if (!job && j.pause) wait = now + j.pause;
             } else if (carrying) {                                               // yours until you set it down: it goes where the mouse goes
                 if (m) reach(m[0], m[1], m[2], 0.25); else reach(wr * Math.sin(wb), -wr * Math.cos(wb), HOVER, 0.25);
                 want = shut;
             } else if (here) { reach(m[0], m[1], m[2], 0.25); want = OPEN; wait = now + 1200; }      // hovering over the cursor, jaws ready
-            else { reach(0.02, -0.14, HOVER + 0.04, 0.06); want = held ? shut : 0.3; }
+            else { reach(rest[0], rest[1], rest[2], 0.045); want = held ? shut : 0.3; }
 
             var t2 = (now - tap) / 620;
             if (!held && !job && t2 >= 0 && t2 < 1) want = 0.24 + 0.2 * Math.cos(t2 * 6.2832 * 2);
