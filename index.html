@@ -389,6 +389,20 @@ main { min-width: 0; }
     .arm { display: none; }
 }
 
+/* With the arm in the corner below it, the rail stretches to fill the space between: its stops
+   spread out with the height of the window instead of leaving a gap */
+@media (min-width: 1240px) and (min-height: 800px) {
+    .toc {
+        bottom: 21.5rem;
+        max-height: 36rem;
+    }
+
+    .nav-links {
+        height: 100%;
+        justify-content: space-between;
+    }
+}
+
 @media (max-width: 1399px), (max-height: 799px) {
     .runner { display: none; }
 }
