@@ -86,10 +86,11 @@
     }
     function wrap(a) { return ((a + 3.1416) % 6.2832 + 6.2832) % 6.2832 - 3.1416; }
     var TURN = (function () { var b = HOME.slice(); b[0] += 0.2; return wrap(tipOf(b)[2] - tipOf(HOME)[2]) > 0 ? 1 : -1; })();
+    var PACE = 1;                    // this frame's length, in units of a thirtieth of a second: every per-frame limit scales by it
     function solve(q, x, y, z) {
         var dx = x - AXIS[0], dy = y - AXIS[1], rho = Math.sqrt(dx * dx + dy * dy), phi = Math.atan2(dy, dx);
         var w = tipOf(q), h = 1e-3, it, k, t;
-        q[0] = clamp(q[0] + clamp(TURN * wrap(phi - w[2]), -0.13, 0.13), -1.88, 1.88);
+        q[0] = clamp(q[0] + clamp(TURN * wrap(phi - w[2]), -0.13 * PACE, 0.13 * PACE), -1.88, 1.88);
         for (it = 0; it < 3; it++) {
             w = tipOf(q);
             var e0 = rho - w[0], e1 = z - w[1], el = Math.sqrt(e0 * e0 + e1 * e1), cap = el > 0.03 ? 0.03 / el : 1;
@@ -105,7 +106,7 @@
             var v0 = (m11 * a0 - m01 * a1) / det, v1 = (m00 * a1 - m01 * a0) / det;
             for (k = 0; k < 3; k++) {
                 var rg = BODIES[k + 2].range, step = J0[k] * u0 + J1[k] * u1 + g[k] - (J0[k] * v0 + J1[k] * v1);
-                q[k + 1] = clamp(q[k + 1] + clamp(step, -0.09, 0.09), rg[0], rg[1]);
+                q[k + 1] = clamp(q[k + 1] + clamp(step, -0.09 * PACE, 0.09 * PACE), rg[0], rg[1]);
             }
         }
         w = tipOf(q);
@@ -291,16 +292,17 @@
 
         var q = shared.q;
         var wr = 0.13, wb = 0, wz = HOVER + 0.04;                      // where the fingertip is headed, as radius / bearing / height
-        var pointer = null, raf = 0, last = 0;
+        var pointer = null, raf = 0, last = 0, mid = null, shown = null;
         var held = null, carrying = false, queued = null, grip = null, shut = 0.1, job = null;
         var jaw = 0.5, tap = -1e9, section = null, checked = 0, wait = 600;
 
         // Move so the fingertip sits at (x, y, z) with the gripper pointing down. Travel goes around the base, not through it.
         function reach(x, y, z, speed) {
             var gr = Math.sqrt(x * x + y * y), gb = Math.atan2(x, -y);
+            speed = 1 - Math.pow(1 - speed, PACE);
             wr += (gr - wr) * speed; wb += (gb - wb) * speed; wz += (z - wz) * speed;
             var err = solve(q, wr * Math.sin(wb), -wr * Math.cos(wb), wz);
-            q[4] += (0 - q[4]) * 0.15;
+            q[4] += (0 - q[4]) * (1 - Math.pow(0.85, PACE));
             return err < 0.007 && Math.abs(gr - wr) + Math.abs(gb - wb) * gr + Math.abs(z - wz) < 0.005;
         }
 
@@ -323,27 +325,47 @@
             else { p = settle(x, y, held); x = p.x; y = p.y; z = p.z + (held ? held.hz : 0.016); }
             job = { kind: kind, x: x, y: y, z: z, thing: o, phase: 'over', since: performance.now(), mine: mine };
         }
+        // A job moves along timed paths, not by chasing a target: each leg starts and ends at rest and
+        // is eased in between (a minimum-jerk profile), so nothing starts with a jolt. The approach is one
+        // leg: it travels across at height and is already coming down as it arrives.
+        function ease(u) { u = clamp(u, 0, 1); return u * u * u * (10 + u * (6 * u - 15)); }
+        function leg(j, now, gx, gy, z1, high, k) {
+            var gr = Math.sqrt(gx * gx + gy * gy), gb = Math.atan2(gx, -gy), g = j.leg;
+            if (!g) {
+                g = j.leg = { t: now, r: wr, b: wb, z: wz };
+                var top = high === null ? 0 : Math.max(0, high - wz) + Math.max(0, high - z1);
+                g.T = Math.max(high === null ? 0.7 : 1.1, Math.abs(gb - wb) / 0.9 + 0.3, Math.abs(gr - wr) / 0.1 + 0.3, (high === null ? Math.abs(z1 - wz) : top) / 0.09 + (high === null ? 0 : 0.35)) / k * 1000;
+            }
+            var u = (now - g.t) / g.T, h = high === null ? ease(u) : ease(u / 0.84);
+            wr = g.r + (gr - g.r) * h; wb = g.b + (gb - g.b) * h;
+            if (high === null) wz = g.z + (z1 - g.z) * ease(u);
+            else { var up = Math.max(g.z, high); wz = u < 0.5 ? g.z + (up - g.z) * ease(u / 0.34) : up + (z1 - up) * ease((u - 0.6) / 0.4); }
+            var err = solve(q, wr * Math.sin(wb), -wr * Math.cos(wb), wz);
+            q[4] += (0 - q[4]) * (1 - Math.pow(0.85, PACE));
+            return (u >= 1 && err < 0.007) || u > 1.6;
+        }
         function work(now) {
-            var j = job, high = Math.max(HOVER, j.z + 0.04), done, pace = j.mine ? 0.2 : (j.pace || 0.13);
-            function next(p) { j.phase = p; j.since = now; }
+            var j = job, high = Math.max(HOVER, j.z + 0.04), k = (j.mine ? 0.2 : (j.pace || 0.13)) / 0.13;
+            function next(p) { j.phase = p; j.since = now; j.leg = null; }
             var o = j.kind === 'pick' ? j.thing : held, off = o ? offset(o) : [0, 0];
-            if (j.phase === 'over') { done = reach(j.x + off[0], j.y + off[1], high, pace); if (done || now - j.since > 2500) next('down'); }
-            else if (j.phase === 'down') { done = reach(j.x + off[0], j.y + off[1], j.z, pace); if (done || now - j.since > 2500) next('act'); }
+            if (j.phase === 'over') next('down');
+            if (j.phase === 'down') { if (leg(j, now, j.x + off[0], j.y + off[1], j.z, high, k)) next('act'); }
             else if (j.phase === 'act') {
-                reach(j.x + off[0], j.y + off[1], j.z, pace);
-                if (now - j.since > 380) {
+                reach(j.x + off[0], j.y + off[1], j.z, 0.12);
+                if (now - j.since > 340) {
                     if (j.kind === 'pick' && j.thing) {
                         held = j.thing;
                         grip = mmul(transpose(s.pose[5].m), held.m);              // keep it as it sat in the hand
                         shut = fit(held);
                     } else if (j.kind === 'place' && held) { held.t = [j.x, j.y, j.z]; held.m = facing(j.x, j.y); held = null; }
-                    next('up');
+                    next('wait');
                 }
-            } else { done = reach(j.x + off[0], j.y + off[1], high, pace); if (done || now - j.since > 2500) job = null; }
+            } else if (j.phase === 'wait') { reach(j.x + off[0], j.y + off[1], j.z, 0.12); if (now - j.since > 160) next('up'); }      // let the jaws finish
+            else if (leg(j, now, j.x + off[0], j.y + off[1], high, null, k)) job = null;
             // The jaw opens only as far as the thing needs, plus a little clearance: thrown wide open,
             // with one jaw fixed and the other splayed out, the hand looks broken rather than ready.
-            if (j.kind === 'pick') return j.phase === 'over' || j.phase === 'down' ? (o ? fit(o) + CLEAR : OPEN) : (held ? shut : 0);
-            return j.phase === 'over' || j.phase === 'down' ? shut : shut + CLEAR;
+            if (j.kind === 'pick') return j.phase === 'down' ? (o ? fit(o) + CLEAR : OPEN) : (held ? shut : 0);
+            return j.phase === 'down' ? shut : shut + CLEAR;
         }
         // On its own it does not just shuffle at random. It works in short bouts, each with an aim, and
         // picks the next bout by chance: shuffle things about, build a pile, take a pile apart, lay
@@ -438,7 +460,7 @@
 
         function frame(now) {
             raf = requestAnimationFrame(frame);
-            if (now - last < 30) return;
+            PACE = clamp((now - last) / 33.3, 0.2, 2);                          // drawn every frame; motion goes by the clock
             last = now;
             var want, j;
 
@@ -474,9 +496,14 @@
 
             var t2 = (now - tap) / 620;
             if (!held && !job && t2 >= 0 && t2 < 1) want = 0.24 + 0.2 * Math.cos(t2 * 6.2832 * 2);
-            jaw += (want - jaw) * 0.3;
+            jaw += (want - jaw) * (1 - Math.pow(0.7, PACE));
             q[5] = jaw;
-            var tip = fk(q, s.pose);
+            // What is drawn follows the solved joints through two short lags in a row, which rounds off
+            // whatever corners are left (a rate limit being hit, a target changing its mind)
+            var soft = 1 - Math.pow(0.5, PACE), n;
+            if (!mid) { mid = q.slice(); shown = q.slice(); }
+            for (n = 0; n < 6; n++) { mid[n] += (q[n] - mid[n]) * soft; shown[n] += (mid[n] - shown[n]) * soft; }
+            var tip = fk(shown, s.pose);
             if (held) {
                 var hm = s.pose[5].m, kk = PAD - (Math.abs(grip[0]) * held.hx + Math.abs(grip[3]) * held.hy);
                 held.t = [tip[0] + hm[0] * kk, tip[1] + hm[1] * kk, tip[2] + hm[2] * kk];
@@ -486,7 +513,7 @@
             if (window.__armDebug) {
                 var rr = canvas.getBoundingClientRect();
                 window.__armDebug.tip = [rr.left + s.origin[0] + (tip[0] * s.right[0] + tip[1] * s.right[1]) * s.ppm, rr.top + s.origin[1] - (tip[0] * s.up[0] + tip[1] * s.up[1] + tip[2] * s.up[2]) * s.ppm];
-                window.__armDebug.want = m; window.__armDebug.down = s.pose[4].m[5]; window.__armDebug.hand = s.pose[5].m.slice(); window.__armDebug.held = held && held.t.slice(); window.__armDebug.phase = job ? job.kind + ':' + job.phase : (carrying ? 'carry' : 'none'); window.__armDebug.things = things.map(function (o) { return o.t.slice(); }); window.__armDebug.at = [tip[0], tip[1], tip[2]]; window.__armDebug.q = q.slice();
+                window.__armDebug.t = now; window.__armDebug.want = m; window.__armDebug.down = s.pose[4].m[5]; window.__armDebug.hand = s.pose[5].m.slice(); window.__armDebug.held = held && held.t.slice(); window.__armDebug.phase = job ? job.kind + ':' + job.phase : (carrying ? 'carry' : 'none'); window.__armDebug.things = things.map(function (o) { return o.t.slice(); }); window.__armDebug.at = [tip[0], tip[1], tip[2]]; window.__armDebug.q = q.slice();
             }
             s.draw();
         }
@@ -510,7 +537,7 @@
         }
         function run() {
             cancelAnimationFrame(raf);
-            s.layout(); fk(q, s.pose); s.draw();
+            s.layout(); fk(shown || q, s.pose); s.draw();
             if (!still.matches && !document.hidden) raf = requestAnimationFrame(frame);
         }
         window.addEventListener('pointermove', onMove, { passive: true });
