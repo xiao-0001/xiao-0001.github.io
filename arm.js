@@ -21,6 +21,7 @@
     var UNIT = 1e-5;                 // mesh coordinates are int16 in units of 0.01 mm
     var TIP = [0, -0.089, 0];        // the point between the jaw pads, in the Fixed_Jaw frame
     var HOME = [0, -1.9, 1.75, 0.9, 0, 0.5];
+    var STACK = 0.14;                // a pile may grow until its top is this high: all five things fit
     var OPEN = 0.42, CLEAR = 0.2;    // jaw angle when ready to pick; how much wider than a thing it opens around it
     var PAD = 0.010;                 // the fixed jaw's pad sits this far to one side of the hand's centre line
     var SIDE = { yaw: 0.12, pitch: 0.42, span: 0.56, ox: 0.5, oy: 0.8 };        // camera: orbit, look down, metres of height shown, where the base sits
@@ -271,7 +272,7 @@
         // Where a thing set down at (x, y) ends up: on top of a neighbour it is aimed at, otherwise clear of all of them
         function settle(x, y, except) {
             var under = topmost(x, y, 0.024, except), pass, moved;
-            if (under && under.t[2] + under.hz < 0.05) return { x: under.t[0], y: under.t[1], z: under.t[2] + under.hz, on: under };
+            if (under && under.t[2] + under.hz < STACK) return { x: under.t[0], y: under.t[1], z: under.t[2] + under.hz, on: under };
             for (pass = 0; pass < 12; pass++) {
                 moved = false;
                 things.forEach(function (o) {
