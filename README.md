@@ -22,69 +22,70 @@ PDF 履歷看不出研究方向之間的關係，所以我想做一個能**互�
 
 | 區塊 | 內容 |
 |---|---|
-| 導覽列 | 各區塊的錨點連結、主題切換鈕；手機版收成漢堡選單 |
-| About | 照片、姓名、研究方向簡介，Email / GitHub / CV 按鈕 |
-| Education | 學歷 |
-| Research Interests | 四張研究方向卡片（Embodied AI、AI Safety、AI Security、Edge AI），**可點擊篩選** |
+| 左側圓點目錄 | 浮在內容欄左邊的各區塊目錄（scroll-spy），固定在左上角；左下角是 SO-ARM100 機械手臂、右下角是奔跑的人形機器人（見 F8）；視窗不夠寬或手機上變成置頂頁首加漢堡選單 |
+| About | 姓名、所屬單位與指導教授簡介、Email / CV / GitHub / LinkedIn 連結，右邊是照片；下方一列 Now / Previously 的機構 logo |
+| News | 近期消息 |
+| Research | 研究問題與方向說明，加上四個研究方向（Embodied AI、Trustworthy AI、World Models & Physical AI、Interpretability） |
 | Publications | 論文，附 Paper / Slides / Copy BibTeX |
-| Research / Work Experience | 用時間軸呈現的研究與工作經歷 |
-| Honors & Awards、Activities | 獲獎和課外活動 |
-| Footer | 聯絡方式，附一鍵複製 Email |
+| Research / Work Experience | 依時間倒序排列的研究與工作經歷 |
+| Honors & Awards | 獲獎 |
+| Education、Activities | 學歷和課外活動 |
+| Contact | 聯絡方式 |
 
 ## 四、互動功能規格
 
-### F1 研究方向篩選
+### F2 固定淺色
 
-- 點一張研究方向卡片後：
-  - 和這個方向相關的論文、經歷與獲獎會**加上高亮外框**，其他項目**變淡**。
-  - 頁面自動捲到第一筆相關項目。
-- 每張卡片下方會自動算出並顯示「N related items」。
-- 取消篩選有三種方式：再點一次同一張卡片、點「Show all」、按 `Esc`。
-- 實作方式：每個經歷項目都標了 `data-tags`，由 JavaScript 比對卡片的 `data-filter`。
+- 網站固定用白底，不跟系統的深色模式切換，也沒有主題切換鈕。
 
-![研究方向篩選](screenshots/filter.png)
+### F3 目前位置
 
-### F2 深色／淺色主題切換
-
-- 導覽列右邊的按鈕，依序切換 **Auto → Light → Dark**。
-- Auto 會跟著作業系統的設定走（`prefers-color-scheme`）。
-- 選擇會記在 `localStorage`，重新整理後還在。在 `<head>` 就先套用主題，所以載入時不會先閃一下另一個主題。
-- 切換後畫面下方會跳出提示。
-
-![深色模式](screenshots/dark.png)
-
-### F3 閱讀進度與目前位置
-
-- 頁面最上方有一條**閱讀進度條**。
-- 捲動時，導覽列會自動標出目前所在的區塊（scroll-spy）。
+- 目錄會標出你目前讀到哪一區（藍色圓點）。
+- 桌機版目錄固定在左上角；窄螢幕變成頂端列加漢堡選單。
 
 ### F4 一鍵複製
 
 - 論文的「Copy BibTeX」會把引用格式複製到剪貼簿。
-- Footer 的「Copy email address」可以複製 Email。
 - 複製完會跳出 toast 提示。如果瀏覽器不支援 Clipboard API，會改用 fallback 的複製方式。
-
-### F5 回到頂端
-
-往下捲超過 600px 後，右下角會出現 ↑ 按鈕，按了會平滑捲回頁首。
 
 ### F6 響應式設計
 
-手機寬度（390px）不會出現橫向捲軸。導覽列會收成漢堡選單，展開後按鈕變成 ✕，目前所在的區塊會反白；點選單外面的地方會自動收起來。
+手機寬度（390px）不會出現橫向捲軸。左側目錄會改成置頂的頁首，收成漢堡選單，展開後按鈕變成 ✕，目前所在的區塊會標示出來；點選單外面的地方會自動收起來。
 
 <img src="screenshots/mobile.png" alt="手機版" width="300">
 
+### F8 兩隻機器人
+
+**左下角：SO-ARM100 機械手臂（`arm.js`）**
+
+- 平常它會自己動：不斷把物件夾起來、搬到別處或疊到另一個上面。
+- 滑鼠移到它那一角時，它會停下自己的工作，夾爪張開跟著游標走（游標往上，手也會跟著抬高）。
+- 點一個物件，它會過去把那個夾起來；之後物件跟著滑鼠走，再點一下就放在那裡（點在另一個物件上就疊上去）。
+- 物件放下時會自動避開、不會互相重疊；捲到新的區塊時夾爪會連點兩下。
+- 寬 ≥ 1240px、高 ≥ 800px 時才載入（約 310 KB）；手機不會下載。
+
+**右下角：奔跑的人形機器人（`humanoid.js`）**
+
+- 原地朝游標的方向移動，360 度都會轉：游標在它上方時它會背對你。從站著起步先走，越走越快變成跑；游標移到它身上就停下來面向你。
+- 按住它左右拖曳，它會停下來像站在轉盤上一樣跟著手轉；放開後帶著慣性繼續轉、慢慢停下，再回去追游標。
+- 快速點一下會跳起來，點小腿以下那一帶會蹲一下。
+- 寬 ≥ 1400px、高 ≥ 800px 時才載入（約 450 KB）。
+
+模型來自 MuJoCo Menagerie：SO-ARM100（© The Robot Studio，Apache-2.0）、Unitree G1（© Unitree Robotics，BSD-3-Clause），授權聲明寫在兩支 JS 檔開頭。運動學、步態與 WebGL 繪製都是為這個頁面寫的，沒有用到第三方函式庫。
+
 ### F7 列印友善
 
-列印時強制使用淺色，並隱藏進度條、按鈕、提示這些互動元件。
+列印時強制使用淺色，並隱藏按鈕、提示這些互動元件。
 
 ## 五、技術規格
 
-- **單一 `index.html`**：CSS 和 JavaScript 都是 inline，沒有用任何框架或建置工具。
+- **單一 `index.html`**：CSS 和 JavaScript 都是 inline，沒有用任何框架或建置工具。唯一的例外是 `arm.js`（左側機械手臂的模型資料與繪圖程式，約 115 KB）。
+- **跟著瀏覽器寬度縮放**：內容欄沒有固定寬度，永遠是瀏覽器寬度扣掉兩側邊距（寬螢幕再扣掉左側目錄）；所有尺寸都用 `rem`，根字級是 `clamp(16px, 0.36vw + 11.4px, 21px)`，視窗越寬整個版面跟著放大，不是固定寬度。
+- **機械手臂**：模型是 MuJoCo Menagerie 的 `trs_so_arm100`（Apache-2.0），網格先簡化、量化成 int16；正向運動學、阻尼最小平方法的逆向運動學和 WebGL 繪圖都是自己寫的。只在寬度 ≥ 1240px、高度 ≥ 800px 時載入，尊重 `prefers-reduced-motion`。
 - 圖片、CV 和論文 PDF 是同一個 repo 裡的靜態檔案。
 - 用 **GitHub Pages** 部署，綁定自訂網域 `xiaoce.me`（`CNAME` 檔加上 DNS A record，有 HTTPS）。
 - SEO：meta description、Open Graph 分享卡片、JSON-LD、`sitemap.xml`、`robots.txt`。
-- 無障礙：互動卡片用 `<button>` 搭配 `aria-pressed`，有鍵盤 focus 樣式，也支援 `prefers-reduced-motion`。
+- 無障礙：研究方向用 `<button>` 搭配 `aria-pressed`，有鍵盤 focus 樣式，也支援 `prefers-reduced-motion`。
 
 ## 六、和 AI 反覆修改的過程
 
@@ -94,3 +95,4 @@ PDF 履歷看不出研究方向之間的關係，所以我想做一個能**互�
 2. **7 月：改走極簡學術風**。拿掉 vibe 特效，參考 Jon Barron 的學術個人頁重新設計；加入 Publications、實習經歷，整理研究方向；做一次全站 audit（手機選單、SEO、無障礙）。
 3. **9 月：內容與細節打磨**。加中研院經歷、ECCV 得獎、機構 logo；調整版面寬度和斷行；加 SEO 分享卡片、深色模式、列印樣式、sitemap；最後搬到自訂網域 `xiaoce.me`。
 4. **10 月（本次作業）**：依照作業規格，把 CSS 合進單一 `index.html`，並新增 F1–F5 的互動功能，用無頭瀏覽器逐項驗收。
+5. **12 月：重新設計視覺語言**。覺得版面還是太像 AI 生成的樣板（Inter 字體、靛紫色、圓角卡片、膠囊按鈕、時間軸圓點），於是參考 Jon Barron、Yilun Du、Deepak Pathak 等人以及 [Ting-Hsuan Chen](https://koi953215.github.io) 的個人頁重做：置中單欄、照片在右、斜線分隔的連結、Now / Previously 機構 logo 列、News 區塊、左側圓點目錄；標題用襯線體 Source Serif 4、內文用 IBM Plex Sans，拿掉所有卡片外框改用細線和留白，連結用單一鈷藍色，篩選的高亮改成左側藍色標線；拿掉主題切換鈕和深色模式，固定白底；版面改用 rem 隨螢幕等比例縮放；左側加上自己寫的 SO-ARM100 機械手臂。
