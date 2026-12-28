@@ -545,7 +545,10 @@ main { min-width: 0; }
     color: var(--text-secondary);
 }
 
-.exp-partners a {
+.exp-partners span { color: var(--text-secondary); }
+
+.exp-partners a,
+.exp-partners span:not(.exp-partners-label) {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
@@ -1205,11 +1208,8 @@ main { min-width: 0; }
 
             <div class="timeline">
                 <div class="timeline-item">
-                    <div class="exp-item exp-item-logo">
-                        <div class="org-logo-wrap org-logo-iis">
-                            <img src="sinica_iis_logo.jpg" alt="Institute of Information Science, Academia Sinica logo" class="org-logo-img" width="56" height="56" loading="lazy">
-                        </div>
-                        <div class="exp-logo-content">
+                    <div class="exp-item">
+<div class="exp-logo-content">
                         <div class="exp-header">
                             <div>
                                 <h3>AgriLoop: Language-Guided Greenhouse Robots</h3>
@@ -1232,11 +1232,8 @@ main { min-width: 0; }
                 </div>
 
                 <div class="timeline-item">
-                    <div class="exp-item exp-item-logo">
-                        <div class="org-logo-wrap org-logo-iis">
-                            <img src="sinica_iis_logo.jpg" alt="Institute of Information Science, Academia Sinica logo" class="org-logo-img" width="56" height="56" loading="lazy">
-                        </div>
-                        <div class="exp-logo-content">
+                    <div class="exp-item">
+<div class="exp-logo-content">
                         <div class="exp-header">
                             <div>
                                 <h3>AI Safety for a Trustworthy News LLM</h3>
@@ -1244,6 +1241,7 @@ main { min-width: 0; }
                             </div>
                             <span class="exp-date">Aug. 2026 &ndash; Present</span>
                         </div>
+<p class="exp-partners"><a href="https://www.iis.sinica.edu.tw/en/index.html" target="_blank" rel="noopener noreferrer"><img src="sinica_iis_logo.jpg" alt="" height="24" loading="lazy">Academia Sinica</a></p>
                         <ul>
                             <li>Responsible for the <strong>safety</strong> track of the <a href="https://about.pts.org.tw/pr/latestnews/article/5783" target="_blank" rel="noopener noreferrer">Public Media AI Chatbot Initiative</a>, a news-domain LLM grounded in the archives of Taiwan's seven public media outlets (PTS, CTS, CNA, Rti, Hakka TV, TITV, PTS Taigi). The goal is a chatbot the public can trust over misinformation.</li>
                             <li>Measuring <strong>hallucination</strong> in news-grounded generation, and designing the <strong>guardrails</strong> and abstention behavior that decide when the system should refuse to answer rather than guess.</li>
@@ -1254,11 +1252,8 @@ main { min-width: 0; }
                 </div>
 
                 <div class="timeline-item">
-                    <div class="exp-item exp-item-logo">
-                        <div class="org-logo-wrap org-logo-basiclab">
-                            <img src="basiclab_logo.png" alt="BASIC Lab logo" class="org-logo-img" width="72" height="53" loading="lazy">
-                        </div>
-                        <div class="exp-logo-content">
+                    <div class="exp-item">
+<div class="exp-logo-content">
                         <div class="exp-header">
                             <div>
                                 <h3>Vision-Language-Action &amp; World Action Models</h3>
@@ -1266,6 +1261,7 @@ main { min-width: 0; }
                             </div>
                             <span class="exp-date">Jun. 2026 &ndash; Present</span>
                         </div>
+<p class="exp-partners"><a href="https://basiclab.lab.nycu.edu.tw/new/index.html" target="_blank" rel="noopener noreferrer"><img src="basiclab_logo.png" alt="" height="24" loading="lazy">BASIC Lab, NYCU</a></p>
                         <ul>
                             <li>Investigating whether a policy's own world-model prediction consistency can serve as a <strong>label-free preference signal</strong> for fixed-noise Diffusion-DPO on <a href="https://github.com/NVIDIA/Cosmos" target="_blank" rel="noopener noreferrer">NVIDIA Cosmos</a> Policy, and building the preregistered, blinded RoboCasa evaluation that decides it.</li>
                         </ul>
@@ -1274,11 +1270,8 @@ main { min-width: 0; }
                 </div>
 
                 <div class="timeline-item">
-                    <div class="exp-item exp-item-logo">
-                        <div class="org-logo-wrap org-logo-nics">
-                            <img src="nics_logo.png" alt="National Institute of Cyber Security logo" class="org-logo-img" width="49" height="56" loading="lazy">
-                        </div>
-                        <div class="exp-logo-content">
+                    <div class="exp-item">
+<div class="exp-logo-content">
                         <div class="exp-header">
                             <div>
                                 <h3>AI Cybersecurity Detection and Verification</h3>
@@ -1286,6 +1279,7 @@ main { min-width: 0; }
                             </div>
                             <span class="exp-date">Sep. 2025 &ndash; Aug. 2026</span>
                         </div>
+<p class="exp-partners"><a href="https://www.nics.nat.gov.tw/en/" target="_blank" rel="noopener noreferrer"><img src="nics_logo.png" alt="" height="24" loading="lazy">National Institute of Cyber Security</a></p>
                         <ul>
                             <li>Working on a <a href="https://www.nics.nat.gov.tw/en/" target="_blank" rel="noopener noreferrer">National Institute of Cyber Security</a> research project with Prof. Shuai, focusing on transferable adversarial attacks in object detection.</li>
                             <li>Studying the transferability of adversarial perturbations across heterogeneous detection architectures (YOLO, DINO, DiffusionDet) under cross-model and cross-distribution settings.</li>
@@ -1295,11 +1289,8 @@ main { min-width: 0; }
                 </div>
 
                 <div class="timeline-item">
-                    <div class="exp-item exp-item-logo">
-                        <div class="org-logo-wrap org-logo-fhsh">
-                            <img src="fhsh_logo.gif" alt="National Feng Shan Senior High School logo" class="org-logo-img" width="54" height="56" loading="lazy">
-                        </div>
-                        <div class="exp-logo-content">
+                    <div class="exp-item">
+<div class="exp-logo-content">
                         <div class="exp-header">
                             <div>
                                 <h3>Adversarial Voice Attack on Speech Recognition</h3>
@@ -1307,6 +1298,7 @@ main { min-width: 0; }
                             </div>
                             <span class="exp-date">Feb. 2024 &ndash; Jul. 2024</span>
                         </div>
+<p class="exp-partners"><span><img src="fhsh_logo.gif" alt="" height="24" loading="lazy">National Feng Shan Senior High School</span></p>
                         <ul>
                             <li>Designed targeted adversarial audio perturbations using FGSM and CMA-ES optimization, evaluating attack effectiveness on Silero STT under white-box and black-box threat models.</li>
                         </ul>
@@ -1322,11 +1314,8 @@ main { min-width: 0; }
 
             <div class="timeline">
                 <div class="timeline-item">
-                <div class="exp-item exp-item-logo">
-                    <div class="org-logo-wrap org-logo-iis">
-                        <img src="sinica_iis_logo.jpg" alt="Institute of Information Science, Academia Sinica logo" class="org-logo-img" width="56" height="56" loading="lazy">
-                    </div>
-                    <div class="exp-logo-content">
+                <div class="exp-item">
+<div class="exp-logo-content">
                     <div class="exp-header">
                         <div>
                             <h3><a href="https://www.iis.sinica.edu.tw/en/index.html" target="_blank" rel="noopener noreferrer">Institute of Information Science, Academia Sinica</a></h3>
@@ -1334,6 +1323,7 @@ main { min-width: 0; }
                         </div>
                         <span class="exp-date">Aug. 2026 &ndash; Present</span>
                     </div>
+<p class="exp-partners"><a href="https://www.iis.sinica.edu.tw/en/index.html" target="_blank" rel="noopener noreferrer"><img src="sinica_iis_logo.jpg" alt="" height="24" loading="lazy">Academia Sinica</a></p>
                     <ul>
                         <li>Own the <strong>AI safety</strong> track of a trustworthy news LLM built with Taiwan's public media consortium: hallucination measurement and guardrail design. Details under <a href="#experience">Research Experience</a>.</li>
                     </ul>
@@ -1342,11 +1332,8 @@ main { min-width: 0; }
                 </div>
 
                 <div class="timeline-item">
-                <div class="exp-item exp-item-logo">
-                    <div class="org-logo-wrap org-logo-eneural">
-                        <img src="eneural_logo.svg" alt="eNeural Technologies logo" class="org-logo-img" width="72" height="42" loading="lazy">
-                    </div>
-                    <div class="exp-logo-content">
+                <div class="exp-item">
+<div class="exp-logo-content">
                     <div class="exp-header">
                         <div>
                             <h3><a href="https://www.eneural.ai/" target="_blank" rel="noopener noreferrer">eNeural Technologies</a></h3>
@@ -1354,6 +1341,7 @@ main { min-width: 0; }
                         </div>
                         <span class="exp-date">Apr. 2026 &ndash; Aug. 2026</span>
                     </div>
+<p class="exp-partners"><a href="https://www.eneural.ai/" target="_blank" rel="noopener noreferrer"><img src="eneural_logo.svg" alt="" height="24" loading="lazy">eNeural Technologies</a></p>
                     <ul>
                         <li>Developed model quantization pipelines (post-training quantization) to compress deep learning models and reduce inference latency for efficient edge deployment.</li>
                         <li>Built the perception-to-response pipeline for a smart homecare platform, where an on-device <strong>YOLOX-Pose</strong> model flags falls, prolonged immobility, and entry into danger zones.</li>
